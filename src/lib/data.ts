@@ -2,7 +2,7 @@ import 'server-only';
 import { requireAuth } from './auth';
 import { query } from './db';
 
-export interface Soldier { id: string; full_name: string; notes: string; pending: boolean }
+export interface Soldier { id: string; full_name: string; notes: string; pending: boolean; talked: boolean }
 export interface Callup { id: string; title: string; start_date: string; end_date: string; notes: string; soldiers: number }
 export interface Assignment { callup_id: string; soldier_id: string; from_date: string; to_date: string }
 export interface Constraint { id: string; soldier_id: string; full_name: string; start_date: string; end_date: string; reason: string }
@@ -17,13 +17,13 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Everyone, including soldiers whose attachment is not approved yet. */
 export const getSoldiers = () =>
-  read<Soldier>('SELECT id, full_name, notes, pending FROM soldiers ORDER BY position');
+  read<Soldier>('SELECT id, full_name, notes, pending, talked FROM soldiers ORDER BY position');
 
 /** Only approved soldiers: these are the ones counted in call-ups and forms. */
 export const getActiveSoldiers = async () => (await getSoldiers()).filter((s) => !s.pending);
 
 export const getSoldier = async (id: string) =>
-  UUID.test(id) ? (await read<Soldier>('SELECT id, full_name, notes, pending FROM soldiers WHERE id = $1', [id]))[0] : undefined;
+  UUID.test(id) ? (await read<Soldier>('SELECT id, full_name, notes, pending, talked FROM soldiers WHERE id = $1', [id]))[0] : undefined;
 
 export const getCallups = () =>
   read<Callup>(`SELECT c.id, c.title, c.start_date::text, c.end_date::text, c.notes,

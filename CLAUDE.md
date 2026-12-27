@@ -9,6 +9,7 @@ commander accounts) is in git history up to commit "Fix 'בצו' filter".
 ## What it holds
 - **Soldiers** (`/soldiers`): name and free notes only. No role, weapon number or civilian job, on purpose.
   Shown in Or's own order (`position`). `pending` = "חיילים-סיפוח": wanted but not approved, kept out of call-ups and forms until approved.
+- **Talks** (`/soldiers/talks`): checklist of who Or already spoke with.
 - **Call-ups** (`/`, `/callups/[id]`): dates, who comes and on which days, headcount per day, WhatsApp list.
 - **Constraints** (`/constraints`): dates a soldier can't come, with a reason. Flagged inside call-ups.
 - **Forms** (`/forms`, `/forms/[id]`): who filled each form and who didn't. Also shown in the soldier's own page.

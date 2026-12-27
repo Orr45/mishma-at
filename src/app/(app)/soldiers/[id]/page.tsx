@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { deleteSoldier, setPending, updateSoldier } from '@/app/actions';
+import { deleteSoldier, setFilled, setPending, setTalked, updateSoldier } from '@/app/actions';
 import ActionForm from '@/components/ActionForm';
 import DeleteButton from '@/components/DeleteButton';
 import { ConstraintForm, ConstraintList, DocumentList, Empty, Expander, Field } from '@/components/sections';
 import { card, input } from '@/components/ui';
-import FilledRow from '@/components/FilledRow';
+import CheckRow from '@/components/CheckRow';
 import UploadForm from '@/components/UploadForm';
 import { getAssignments, getCallups, getConstraints, getDocuments, getForms, getSoldier } from '@/lib/data';
 import { range } from '@/lib/dates';
@@ -26,6 +26,7 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
         <DeleteButton action={deleteSoldier} id={id} label="מחיקת החייל" />
       </div>
       {soldier.notes && <p className="whitespace-pre-line break-words">{soldier.notes}</p>}
+      <ul><CheckRow action={setTalked.bind(null, id)} label="שיחה" checked={soldier.talked} yes="דיברתי" no="עוד לא דיברתי" /></ul>
       {soldier.pending && (
         <div className={`${card} space-y-3 border-accent-orange!`}>
           <p>סיפוח שעוד לא אושר. עד האישור החייל לא מופיע בגיוסים ובטפסים.</p>
@@ -63,7 +64,7 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
         <h2 className="text-lg font-semibold">טפסים</h2>
         {!forms.length && <Empty>עוד לא הוגדרו טפסים. מוסיפים אותם ב<Link href="/forms" className="underline text-foreground">עמוד הטפסים</Link>.</Empty>}
         <ul className="space-y-2">
-          {forms.map((f) => <FilledRow key={f.id} formId={f.id} soldierId={id} label={f.title} filled={f.filled.includes(id)} />)}
+          {forms.map((f) => <CheckRow key={f.id} action={setFilled.bind(null, f.id, id)} label={f.title} checked={f.filled.includes(id)} yes="מילא" no="לא מילא" />)}
         </ul>
       </section>}
 

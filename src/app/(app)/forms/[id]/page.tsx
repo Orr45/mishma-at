@@ -1,9 +1,9 @@
 import { MessageCircle } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import { deleteForm, saveForm } from '@/app/actions';
+import { deleteForm, saveForm, setFilled } from '@/app/actions';
 import ActionForm from '@/components/ActionForm';
 import DeleteButton from '@/components/DeleteButton';
-import FilledRow from '@/components/FilledRow';
+import CheckRow from '@/components/CheckRow';
 import { Empty, Expander, Field } from '@/components/sections';
 import { input } from '@/components/ui';
 import { getForms, getActiveSoldiers } from '@/lib/data';
@@ -39,7 +39,7 @@ export default async function FormPage({ params }: { params: Promise<{ id: strin
       )}
       {!soldiers.length && <Empty>אין עדיין חיילים ברשימה.</Empty>}
       <ul className="space-y-2">
-        {soldiers.map((s) => <FilledRow key={s.id} formId={id} soldierId={s.id} label={s.full_name} filled={form.filled.includes(s.id)} />)}
+        {soldiers.map((s) => <CheckRow key={s.id} action={setFilled.bind(null, id, s.id)} label={s.full_name} checked={form.filled.includes(s.id)} yes="מילא" no="לא מילא" />)}
       </ul>
     </>
   );

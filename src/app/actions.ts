@@ -87,6 +87,12 @@ export async function setPending(fd: FormData): Promise<Result> {
   return done();
 }
 
+export async function setTalked(soldierId: string, talked: boolean): Promise<Result> {
+  await requireAuth();
+  await query('UPDATE soldiers SET talked = $2::boolean WHERE id = $1', [soldierId, talked]);
+  return done();
+}
+
 export async function deleteSoldier(fd: FormData): Promise<Result> {
   await requireAuth();
   await query('DELETE FROM soldiers WHERE id = $1', [text(fd, 'id')]);
