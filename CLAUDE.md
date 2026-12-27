@@ -10,6 +10,7 @@ commander accounts) is in git history up to commit "Fix 'בצו' filter".
 - **Soldiers** (`/soldiers`): name and free notes only. No role, weapon number or civilian job, on purpose.
 - **Call-ups** (`/`, `/callups/[id]`): dates, who comes and on which days, headcount per day, WhatsApp list.
 - **Constraints** (`/constraints`): dates a soldier can't come, with a reason. Flagged inside call-ups.
+- **Forms** (`/forms`, `/forms/[id]`): who filled each form and who didn't. Also shown in the soldier's own page.
 - **Documents** (`/documents`): files per soldier or general, max 4MB, stored in Postgres (`bytea`), served only after sign-in.
 
 ## How it works

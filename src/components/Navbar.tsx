@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, CalendarDays, FileText, LogOut, Shield, SunMoon, Users } from 'lucide-react';
+import { Ban, CalendarDays, ClipboardCheck, FileText, LogOut, Shield, SunMoon, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/actions';
@@ -9,6 +9,7 @@ const items = [
   { href: '/', label: 'גיוסים', icon: CalendarDays },
   { href: '/soldiers', label: 'חיילים', icon: Users },
   { href: '/constraints', label: 'אילוצים', icon: Ban },
+  { href: '/forms', label: 'טפסים', icon: ClipboardCheck },
   { href: '/documents', label: 'מסמכים', icon: FileText },
 ];
 
@@ -47,7 +48,7 @@ export default function Navbar() {
         </div>
       </header>
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border lg:hidden pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {items.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}
               className={`flex flex-col items-center gap-1 py-2.5 ${active(href) ? 'text-accent-green' : 'text-muted-foreground'}`}>

@@ -162,3 +162,31 @@ export async function deleteDocument(fd: FormData): Promise<Result> {
   await query('DELETE FROM documents WHERE id = $1', [text(fd, 'id')]);
   return done();
 }
+
+// ---------- Forms ----------
+export async function saveForm(fd: FormData): Promise<Result> {
+  await requireAuth();
+  const id = text(fd, 'id');
+  const title = clean(text(fd, 'title'));
+  if (!title) return { error: 'חסר שם לטופס' };
+  if (id) {
+    await query('UPDATE forms SET title = $2 WHERE id = $1', [id, title]);
+    return done('נשמר');
+  }
+  await query('INSERT INTO forms (title) VALUES ($1)', [title]);
+  return done('הטופס נוסף');
+}
+
+export async function deleteForm(fd: FormData): Promise<Result> {
+  await requireAuth();
+  await query('DELETE FROM forms WHERE id = $1', [text(fd, 'id')]);
+  revalidatePath('/', 'layout');
+  redirect('/forms');
+}
+
+export async function setFilled(formId: string, soldierId: string, filled: boolean): Promise<Result> {
+  await requireAuth();
+  if (filled) await query('INSERT INTO form_filled (form_id, soldier_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [formId, soldierId]);
+  else await query('DELETE FROM form_filled WHERE form_id = $1 AND soldier_id = $2', [formId, soldierId]);
+  return done();
+}

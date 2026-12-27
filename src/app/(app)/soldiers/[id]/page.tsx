@@ -5,15 +5,16 @@ import ActionForm from '@/components/ActionForm';
 import DeleteButton from '@/components/DeleteButton';
 import { ConstraintForm, ConstraintList, DocumentList, Empty, Expander, Field } from '@/components/sections';
 import { card, input } from '@/components/ui';
+import FilledRow from '@/components/FilledRow';
 import UploadForm from '@/components/UploadForm';
-import { getAssignments, getCallups, getConstraints, getDocuments, getSoldier } from '@/lib/data';
+import { getAssignments, getCallups, getConstraints, getDocuments, getForms, getSoldier } from '@/lib/data';
 import { range } from '@/lib/dates';
 
 export default async function SoldierPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const soldier = await getSoldier(id);
   if (!soldier) notFound();
-  const [callups, assignments, constraints, documents] = await Promise.all([getCallups(), getAssignments(), getConstraints(), getDocuments()]);
+  const [callups, assignments, constraints, documents, forms] = await Promise.all([getCallups(), getAssignments(), getConstraints(), getDocuments(), getForms()]);
   const mine = assignments.filter((a) => a.soldier_id === id);
   const myConstraints = constraints.filter((c) => c.soldier_id === id);
   const myDocuments = documents.filter((d) => d.soldier_id === id);
@@ -48,6 +49,14 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
         <h2 className="text-lg font-semibold">אילוצים</h2>
         <ConstraintList items={myConstraints} />
         <Expander title="אילוץ חדש"><ConstraintForm soldierId={id} /></Expander>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">טפסים</h2>
+        {!forms.length && <Empty>עוד לא הוגדרו טפסים. מוסיפים אותם ב<Link href="/forms" className="underline text-foreground">עמוד הטפסים</Link>.</Empty>}
+        <ul className="space-y-2">
+          {forms.map((f) => <FilledRow key={f.id} formId={f.id} soldierId={id} label={f.title} filled={f.filled.includes(id)} />)}
+        </ul>
       </section>
 
       <section className="space-y-2">

@@ -41,12 +41,21 @@ const SCHEMA = [
     size INTEGER NOT NULL,
     data BYTEA NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS forms (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // A row means the soldier filled the form; no row means not yet.
+  `CREATE TABLE IF NOT EXISTS form_filled (
+    form_id UUID NOT NULL REFERENCES forms(id) ON DELETE CASCADE,
+    soldier_id UUID NOT NULL REFERENCES soldiers(id) ON DELETE CASCADE,
+    PRIMARY KEY (form_id, soldier_id))`,
   `CREATE TABLE IF NOT EXISTS login_attempts (
     ip TEXT NOT NULL,
     at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   // Neon also offers a public Data API. With RLS on and no policies, only the
   // owner role used by this app can read or write.
-  ...['soldiers', 'callups', 'callup_soldiers', 'constraints', 'documents', 'login_attempts'].map(
+  ...['soldiers', 'callups', 'callup_soldiers', 'constraints', 'documents', 'forms', 'form_filled', 'login_attempts'].map(
     (t) => `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`
   ),
 ];

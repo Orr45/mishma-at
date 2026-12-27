@@ -42,3 +42,11 @@ export const getDocuments = () =>
   read<Doc>(`SELECT d.id, d.soldier_id, s.full_name, d.name, d.size,
       (d.created_at AT TIME ZONE 'Asia/Jerusalem')::date::text AS created
     FROM documents d LEFT JOIN soldiers s ON s.id = d.soldier_id ORDER BY d.created_at DESC`);
+
+export interface Form { id: string; title: string; filled: string[] }
+
+/** `filled` = ids of the soldiers who filled the form. */
+export const getForms = () =>
+  read<Form>(`SELECT f.id, f.title,
+      coalesce((SELECT json_agg(x.soldier_id) FROM form_filled x WHERE x.form_id = f.id), '[]'::json) AS filled
+    FROM forms f ORDER BY f.created_at DESC`);
