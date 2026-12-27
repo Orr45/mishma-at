@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   title: "משמעת - מערכת לניהול חיילים",
   description: "מערכת ניהול חיילים לפיקוד ושליטה",
   manifest: "/manifest.json",
-  themeColor: "#4a7c59",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -26,14 +25,17 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = { themeColor: "#4a7c59", viewportFit: "cover" };
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
@@ -41,9 +43,6 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen`}
       >
         {children}
-        <footer className="fixed bottom-1 left-2 text-[10px] text-muted-foreground/40 pointer-events-none select-none z-0">
-          כל הזכויות של המערכת שמורות לאור שמר | פותח על ידי OrciAi
-        </footer>
         <script
           dangerouslySetInnerHTML={{
             __html: `
