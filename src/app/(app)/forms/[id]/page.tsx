@@ -5,7 +5,7 @@ import ActionForm from '@/components/ActionForm';
 import DeleteButton from '@/components/DeleteButton';
 import CheckRow from '@/components/CheckRow';
 import { Empty, Expander, Field } from '@/components/sections';
-import { input } from '@/components/ui';
+import { input, list, title } from '@/components/ui';
 import { getForms, getActiveSoldiers } from '@/lib/data';
 
 export default async function FormPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,7 +20,7 @@ export default async function FormPage({ params }: { params: Promise<{ id: strin
     <>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1 break-words">
-          <h1 className="text-2xl font-bold">{form.title}</h1>
+          <h1 className={title}>{form.title}</h1>
           <p className="text-muted-foreground">מילאו {soldiers.length - missing.length} מתוך {soldiers.length}</p>
         </div>
         <DeleteButton action={deleteForm} id={id} label="מחיקת הטופס" />
@@ -33,12 +33,12 @@ export default async function FormPage({ params }: { params: Promise<{ id: strin
       </Expander>
       {missing.length > 0 && (
         <a href={`https://wa.me/?text=${encodeURIComponent(report)}`} target="_blank" rel="noreferrer"
-          className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl text-accent-green hover:bg-card-hover">
+          className="inline-flex items-center gap-2 min-h-11 px-3 rounded-full text-sm font-medium text-link hover:bg-card">
           <MessageCircle className="w-5 h-5" />שליחת מי שלא מילא בוואטסאפ
         </a>
       )}
       {!soldiers.length && <Empty>אין עדיין חיילים ברשימה.</Empty>}
-      <ul className="space-y-2">
+      <ul className={list}>
         {soldiers.map((s) => <CheckRow key={s.id} action={setFilled.bind(null, id, s.id)} label={s.full_name} checked={form.filled.includes(s.id)} yes="מילא" no="לא מילא" />)}
       </ul>
     </>

@@ -1,5 +1,5 @@
 // Shows an offline page only. Personal data is never cached on the device.
-const CACHE_NAME = 'mishmat-v2';
+const CACHE_NAME = 'mishmat-v3';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {

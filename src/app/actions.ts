@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { requireAuth } from '@/lib/auth';
 import { days, isDate } from '@/lib/dates';
 import { query } from '@/lib/db';
+import { TALK, type Talk } from '@/lib/talk';
 import { checkPassword, COOKIE, createToken, isConfigured, MIN_PASSWORD, SESSION_DAYS } from '@/lib/session';
 
 export type Result = { error?: string; message?: string };
@@ -87,9 +88,18 @@ export async function setPending(fd: FormData): Promise<Result> {
   return done();
 }
 
-export async function setTalked(soldierId: string, talked: boolean): Promise<Result> {
+/** Where things stand with a soldier. Waiting for something implies they already talked. */
+export async function setTalk(soldierId: string, talk: Talk): Promise<Result> {
   await requireAuth();
-  await query('UPDATE soldiers SET talked = $2::boolean WHERE id = $1', [soldierId, talked]);
+  if (!(talk in TALK)) return { error: 'מצב לא מוכר' };
+  await query('UPDATE soldiers SET talked = $2::boolean, waiting = $3 WHERE id = $1',
+    [soldierId, talk !== 'none', talk === 'terms' || talk === 'letter' ? talk : '']);
+  return done();
+}
+
+export async function setWantsRelease(soldierId: string, on: boolean): Promise<Result> {
+  await requireAuth();
+  await query('UPDATE soldiers SET wants_release = $2::boolean WHERE id = $1', [soldierId, on]);
   return done();
 }
 

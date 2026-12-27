@@ -1,11 +1,12 @@
-import { ChevronLeft, Phone } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { addSoldiers } from '@/app/actions';
 import ActionForm from '@/components/ActionForm';
 import { Expander, Field } from '@/components/sections';
 import SoldierList from '@/components/SoldierList';
-import { card, input } from '@/components/ui';
+import { input, title } from '@/components/ui';
 import { getSoldiers } from '@/lib/data';
+import { isFilter } from '@/lib/talk';
 
 function AddNames({ pending }: { pending: boolean }) {
   return (
@@ -20,20 +21,18 @@ function AddNames({ pending }: { pending: boolean }) {
   );
 }
 
-export default async function SoldiersPage() {
-  const soldiers = await getSoldiers();
+export default async function SoldiersPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
+  const [{ filter }, soldiers] = await Promise.all([searchParams, getSoldiers()]);
+  const initial = isFilter(filter) ? filter : 'all';
   return (
     <>
-      <h1 className="sr-only">חיילים</h1>
-      {soldiers.length > 0 && (
-        <Link href="/soldiers/talks" className={`${card} flex items-center gap-3 hover:bg-card-hover transition-colors`}>
-          <Phone className="w-5 h-5 shrink-0 text-accent-green" />
-          <span className="min-w-0 flex-1 font-medium">עם מי דיברתי</span>
-          <span className="shrink-0 text-sm text-muted-foreground">נשארו {soldiers.filter((s) => !s.talked).length}</span>
-          <ChevronLeft className="w-5 h-5 shrink-0 text-muted-foreground" />
-        </Link>
-      )}
+      <div className="flex items-center justify-between gap-3">
+        <h1 className={title}>חיילים</h1>
+        <Link href="/soldiers/talks" className="min-h-11 flex items-center gap-1 text-link">רשימת שיחות<ChevronLeft className="w-4 h-4" /></Link>
+      </div>
       <SoldierList
+        key={initial}
+        initial={initial}
         columns={[
           { title: 'חיילים', soldiers: soldiers.filter((s) => !s.pending), add: <AddNames pending={false} /> },
           { title: 'חיילים-סיפוח', soldiers: soldiers.filter((s) => s.pending), add: <AddNames pending /> },

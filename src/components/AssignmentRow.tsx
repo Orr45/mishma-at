@@ -10,7 +10,7 @@ export default function AssignmentRow({ callupId, soldierId, name, start, end, f
   const [pending, run] = useTransition();
   const [on, setOn] = useOptimistic(from !== null);
   const [error, setError] = useState('');
-  const field = 'min-w-0 flex-1 rounded-lg bg-background border border-border px-2 py-2 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary';
+  const field = 'min-w-0 flex-1 rounded-lg bg-field px-2 py-2 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary';
 
   function saveDates(form: HTMLFormElement) {
     const f = String(new FormData(form).get('from'));
@@ -20,9 +20,9 @@ export default function AssignmentRow({ callupId, soldierId, name, start, end, f
   }
 
   return (
-    <li className="bg-card border border-border rounded-2xl px-4 py-2">
+    <li className="px-4 py-1.5">
       <label className="flex items-center gap-3 min-h-11 cursor-pointer">
-        <input type="checkbox" checked={on} disabled={pending} className="w-5 h-5 accent-primary"
+        <input type="checkbox" checked={on} disabled={pending} className="check"
           onChange={(e) => {
             const next = e.target.checked;
             setError('');
@@ -39,9 +39,9 @@ export default function AssignmentRow({ callupId, soldierId, name, start, end, f
           <button hidden />
         </form>
       )}
-      {error && <p role="alert" className="text-sm text-accent-red pb-2">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red pb-2">{error}</p>}
       {conflicts.map((c, i) => (
-        <p key={i} className={`text-sm pb-2 ${on ? 'text-accent-orange' : 'text-muted-foreground'}`}>אילוץ: {c}</p>
+        <p key={i} className={`text-sm pb-2 ${on ? 'text-orange' : 'text-muted-foreground'}`}>אילוץ: {c}</p>
       ))}
     </li>
   );

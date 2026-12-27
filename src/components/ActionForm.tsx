@@ -5,7 +5,7 @@ import type { Result } from '@/app/actions';
 import { primary } from './ui';
 
 /** Form that shows the action's error or message, and keeps what was typed on error. */
-export default function ActionForm({ action, submit, reset = false, className = 'space-y-3', children }: {
+export default function ActionForm({ action, submit, reset = false, className = 'space-y-4', children }: {
   action: (fd: FormData) => Promise<Result>;
   submit: string;
   reset?: boolean;
@@ -31,7 +31,7 @@ export default function ActionForm({ action, submit, reset = false, className = 
     >
       {children}
       <button disabled={pending} className={`${primary} w-full`}>{pending ? 'רגע...' : submit}</button>
-      <p role="status" className={`text-sm empty:hidden ${result.error ? 'text-accent-red' : 'text-accent-green'}`}>
+      <p role="status" className={`text-sm empty:hidden ${result.error ? 'text-red' : 'text-green'}`}>
         {result.error ?? result.message}
       </p>
     </form>

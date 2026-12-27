@@ -6,6 +6,7 @@ import ActionForm from '@/components/ActionForm';
 import AssignmentRow from '@/components/AssignmentRow';
 import DeleteButton from '@/components/DeleteButton';
 import { CallupForm, Empty, Expander } from '@/components/sections';
+import { heading, list } from '@/components/ui';
 import { getAssignments, getCallup, getConstraints, getActiveSoldiers } from '@/lib/data';
 import { blocks, days, fmt, range, weekday, when } from '@/lib/dates';
 
@@ -40,7 +41,7 @@ export default async function CallupPage({ params }: { params: Promise<{ id: str
     <>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1 break-words">
-          <h1 className="text-2xl font-bold">{callup.title}</h1>
+          <h1 className="text-[2rem] leading-tight font-bold tracking-tight">{callup.title}</h1>
           <p className="text-muted-foreground">{range(start, end)}</p>
         </div>
         <DeleteButton action={deleteCallup} id={id} label="מחיקת הגיוס" />
@@ -48,12 +49,12 @@ export default async function CallupPage({ params }: { params: Promise<{ id: str
       {callup.notes && <p className="whitespace-pre-line break-words">{callup.notes}</p>}
 
       <section className="space-y-2">
-        <h2 className="font-semibold">כמה יש בכל יום <span className="font-normal text-muted-foreground">(בלי מי שיש לו אילוץ באותו יום)</span></h2>
+        <h2 className={heading}>כמה יש בכל יום <span className="block text-sm font-normal tracking-normal text-muted-foreground">בלי מי שיש לו אילוץ באותו יום</span></h2>
         <ol className="flex gap-2 overflow-x-auto pb-2">
           {perDay.map(({ day, count }) => (
-            <li key={day} className="shrink-0 w-16 rounded-xl bg-card border border-border py-2 text-center">
+            <li key={day} className="shrink-0 w-16 rounded-2xl bg-card py-2.5 text-center">
               <span className="block text-xs text-muted-foreground">{weekday(day)}׳ {fmt(day).split('.').slice(0, 2).join('.')}</span>
-              <span className={`block text-xl font-bold ${count ? '' : 'text-accent-red'}`}>{count}</span>
+              <span className={`block text-xl font-bold ${count ? '' : 'text-red'}`}>{count}</span>
             </li>
           ))}
         </ol>
@@ -63,19 +64,19 @@ export default async function CallupPage({ params }: { params: Promise<{ id: str
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold">מי מגיע: {assigned.size} מתוך {soldiers.length}</h2>
+          <h2 className={heading}>מי מגיע: {assigned.size} מתוך {soldiers.length}</h2>
           {coming.length > 0 && (
             <a href={`https://wa.me/?text=${encodeURIComponent(report)}`} target="_blank" rel="noreferrer"
-              className="flex items-center gap-2 min-h-11 px-3 rounded-xl text-accent-green hover:bg-card-hover">
+              className="flex items-center gap-2 min-h-11 px-3 rounded-full text-sm font-medium text-link hover:bg-card">
               <MessageCircle className="w-5 h-5" />שליחה בוואטסאפ
             </a>
           )}
         </div>
-        {!soldiers.length && <Empty>קודם צריך להוסיף שמות ב<Link href="/soldiers" className="underline text-foreground">עמוד החיילים</Link>.</Empty>}
+        {!soldiers.length && <Empty>קודם צריך להוסיף שמות ב<Link href="/soldiers" className="text-link">עמוד החיילים</Link>.</Empty>}
         {soldiers.length > assigned.size && !assigned.size && (
           <ActionForm action={assignAll} submit="לסמן את כולם"><input type="hidden" name="id" value={id} /></ActionForm>
         )}
-        <ul className="space-y-2">
+        <ul className={list}>
           {soldiers.map((s) => {
             const a = assigned.get(s.id);
             return (

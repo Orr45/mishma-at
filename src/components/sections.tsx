@@ -1,26 +1,27 @@
 import { Plus } from 'lucide-react';
+import Link from 'next/link';
 import { addConstraint, deleteConstraint, deleteDocument, saveCallup } from '@/app/actions';
 import type { Callup, Constraint, Doc } from '@/lib/data';
 import { fmt, WEEKDAYS, when } from '@/lib/dates';
 import ActionForm from './ActionForm';
 import DeleteButton from './DeleteButton';
-import { card, input } from './ui';
+import { input, list, row } from './ui';
 
 export function Expander({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className={`${card} group`}>
-      <summary className="flex items-center gap-2 font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-        <Plus className="w-5 h-5 text-accent-green transition-transform group-open:rotate-45" />{title}
+    <details open={open} className="bg-card rounded-2xl group">
+      <summary className="flex items-center gap-2 min-h-14 px-4 rounded-2xl font-medium text-link cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <Plus className="w-5 h-5 transition-transform group-open:rotate-45" />{title}
       </summary>
-      <div className="pt-4">{children}</div>
+      <div className="px-4 pb-4">{children}</div>
     </details>
   );
 }
 
-export const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-muted-foreground">{children}</p>;
+export const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-muted-foreground px-4">{children}</p>;
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block min-w-0 flex-1 text-sm font-medium space-y-1"><span className="block">{label}</span>{children}</label>;
+  return <label className="block min-w-0 flex-1 text-sm space-y-1.5"><span className="block text-muted-foreground">{label}</span>{children}</label>;
 }
 
 export function DateRange({ start, end, endRequired = true }: { start?: string; end?: string; endRequired?: boolean }) {
@@ -68,11 +69,11 @@ export function ConstraintForm({ soldierId, soldiers }: { soldierId?: string; so
 
 export function ConstraintList({ items, showName }: { items: Constraint[]; showName?: boolean }) {
   return (
-    <ul className="space-y-2">
+    <ul className={list}>
       {items.map((c) => (
-        <li key={c.id} className={`${card} flex items-center gap-3`}>
+        <li key={c.id} className={`${row} pe-2`}>
           <div className="min-w-0 flex-1 break-words">
-            {showName && <p className="font-medium">{c.full_name}</p>}
+            {showName && <Link href={`/soldiers/${c.soldier_id}`} className="font-medium hover:text-link">{c.full_name}</Link>}
             <p className={showName ? 'text-sm text-muted-foreground' : 'font-medium'}>{when(c)}</p>
             {c.reason && <p className="text-sm text-muted-foreground">{c.reason}</p>}
           </div>
@@ -85,10 +86,10 @@ export function ConstraintList({ items, showName }: { items: Constraint[]; showN
 
 export function DocumentList({ items, showName }: { items: Doc[]; showName?: boolean }) {
   return (
-    <ul className="space-y-2">
+    <ul className={list}>
       {items.map((d) => (
-        <li key={d.id} className={`${card} flex items-center gap-3`}>
-          <a href={`/api/documents/${d.id}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-words hover:underline">
+        <li key={d.id} className={`${row} pe-2`}>
+          <a href={`/api/documents/${d.id}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-words hover:text-link">
             <span className="block font-medium">{d.name}</span>
             <span className="block text-sm text-muted-foreground">
               {showName && `${d.full_name ?? 'מסמך כללי'} · `}{fmt(d.created)}

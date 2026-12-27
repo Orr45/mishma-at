@@ -15,6 +15,9 @@ const SCHEMA = [
   `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS position BIGSERIAL`,
   `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS pending BOOLEAN NOT NULL DEFAULT false`,
   `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS talked BOOLEAN NOT NULL DEFAULT false`,
+  // After a talk: what Or still waits for from the soldier ('' = nothing), and whether they asked to be released
+  `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS waiting TEXT NOT NULL DEFAULT '' CHECK (waiting IN ('', 'terms', 'letter'))`,
+  `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS wants_release BOOLEAN NOT NULL DEFAULT false`,
   `CREATE TABLE IF NOT EXISTS callups (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title TEXT NOT NULL,

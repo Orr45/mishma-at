@@ -59,7 +59,7 @@ export default function UploadForm({ soldierId, soldiers }: { soldierId?: string
   }
 
   return (
-    <form onSubmit={upload} className="space-y-3">
+    <form onSubmit={upload} className="space-y-4">
       {soldiers ? (
         <select name="soldier_id" aria-label="של מי המסמך" className={input}>
           <option value="">מסמך כללי</option>
@@ -67,9 +67,9 @@ export default function UploadForm({ soldierId, soldiers }: { soldierId?: string
         </select>
       ) : <input type="hidden" name="soldier_id" value={soldierId} />}
       <input type="file" name="file" multiple required aria-label="בחירת קבצים"
-        className={`${input} file:me-3 file:rounded-lg file:border-0 file:bg-card-hover file:px-3 file:py-1.5 file:text-foreground`} />
+        className={`${input} file:me-3 file:rounded-lg file:border-0 file:bg-card file:px-3 file:py-1.5 file:text-foreground`} />
       <button disabled={busy} className={`${primary} w-full`}>{busy ? 'מעלה...' : 'העלאה'}</button>
-      {error && <p role="alert" className="text-sm text-accent-red whitespace-pre-line">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red whitespace-pre-line">{error}</p>}
     </form>
   );
 }

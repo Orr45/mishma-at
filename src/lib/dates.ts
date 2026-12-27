@@ -26,6 +26,9 @@ export const weekday = (date: string) => 'אבגדהוש'[new Date(date).getUTCD
 
 export const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+export const month = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+
 type Span = { start_date: string; end_date: string; weekday: number | null };
 
 /** Does this constraint block the given day? */

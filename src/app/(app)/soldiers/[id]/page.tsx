@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { deleteSoldier, setFilled, setPending, setTalked, updateSoldier } from '@/app/actions';
+import { deleteSoldier, setFilled, setPending, setWantsRelease, updateSoldier } from '@/app/actions';
 import ActionForm from '@/components/ActionForm';
 import DeleteButton from '@/components/DeleteButton';
 import { ConstraintForm, ConstraintList, DocumentList, Empty, Expander, Field } from '@/components/sections';
-import { card, input } from '@/components/ui';
+import TalkPicker from '@/components/TalkPicker';
+import { card, heading, input, list, row, title } from '@/components/ui';
 import CheckRow from '@/components/CheckRow';
 import UploadForm from '@/components/UploadForm';
 import { getAssignments, getCallups, getConstraints, getDocuments, getForms, getSoldier } from '@/lib/data';
 import { range } from '@/lib/dates';
+import { talkOf } from '@/lib/talk';
 
 export default async function SoldierPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,13 +24,16 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <div className="flex items-start gap-2">
-        <h1 className="text-2xl font-bold min-w-0 flex-1 break-words">{soldier.full_name}</h1>
+        <h1 className={`${title} min-w-0 flex-1 break-words`}>{soldier.full_name}</h1>
         <DeleteButton action={deleteSoldier} id={id} label="מחיקת החייל" />
       </div>
-      {soldier.notes && <p className="whitespace-pre-line break-words">{soldier.notes}</p>}
-      <ul><CheckRow action={setTalked.bind(null, id)} label="שיחה" checked={soldier.talked} yes="דיברתי" no="עוד לא דיברתי" /></ul>
+      {soldier.notes && <p className={`${card} whitespace-pre-line break-words`}>{soldier.notes}</p>}
+      <section className="space-y-2">
+        <TalkPicker soldierId={id} talk={talkOf(soldier)} />
+        <ul className={list}><CheckRow action={setWantsRelease.bind(null, id)} label="בקשה להשתחרר מהמילואים" checked={soldier.wants_release} yes="כן" no="לא" /></ul>
+      </section>
       {soldier.pending && (
-        <div className={`${card} space-y-3 border-accent-orange!`}>
+        <div className={`${card} space-y-3`}>
           <p>סיפוח שעוד לא אושר. עד האישור החייל לא מופיע בגיוסים ובטפסים.</p>
           <ActionForm action={setPending} submit="הסיפוח אושר, להעביר לחיילים">
             <input type="hidden" name="id" value={id} />
@@ -44,33 +49,33 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
       </Expander>
 
       {!soldier.pending && <section className="space-y-2">
-        <h2 className="text-lg font-semibold">גיוסים</h2>
+        <h2 className={heading}>גיוסים</h2>
         {!mine.length && <Empty>לא משובץ לאף גיוס.</Empty>}
         {callups.flatMap((c) => mine.filter((a) => a.callup_id === c.id).map((a) => (
-          <Link key={c.id} href={`/callups/${c.id}`} className={`${card} block break-words hover:bg-card-hover transition-colors`}>
-            <span className="block font-medium">{c.title}</span>
-            <span className="block text-sm text-muted-foreground">{range(a.from_date, a.to_date)}</span>
+          <Link key={c.id} href={`/callups/${c.id}`} className={`${row} bg-card rounded-2xl hover:bg-card-hover transition-colors`}>
+            <span className="min-w-0 flex-1 break-words font-medium">{c.title}</span>
+            <span className="shrink-0 text-sm text-muted-foreground">{range(a.from_date, a.to_date)}</span>
           </Link>
         )))}
       </section>}
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">אילוצים</h2>
-        <ConstraintList items={myConstraints} />
+        <h2 className={heading}>אילוצים</h2>
+        {myConstraints.length > 0 && <ConstraintList items={myConstraints} />}
         <Expander title="אילוץ חדש"><ConstraintForm soldierId={id} /></Expander>
       </section>
 
       {!soldier.pending && <section className="space-y-2">
-        <h2 className="text-lg font-semibold">טפסים</h2>
-        {!forms.length && <Empty>עוד לא הוגדרו טפסים. מוסיפים אותם ב<Link href="/forms" className="underline text-foreground">עמוד הטפסים</Link>.</Empty>}
-        <ul className="space-y-2">
+        <h2 className={heading}>טפסים</h2>
+        {!forms.length && <Empty>עוד לא הוגדרו טפסים. מוסיפים אותם ב<Link href="/forms" className="text-link">עמוד הטפסים</Link>.</Empty>}
+        <ul className={forms.length ? list : undefined}>
           {forms.map((f) => <CheckRow key={f.id} action={setFilled.bind(null, f.id, id)} label={f.title} checked={f.filled.includes(id)} yes="מילא" no="לא מילא" />)}
         </ul>
       </section>}
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">מסמכים</h2>
-        <DocumentList items={myDocuments} />
+        <h2 className={heading}>מסמכים</h2>
+        {myDocuments.length > 0 && <DocumentList items={myDocuments} />}
         <Expander title="העלאת מסמך"><UploadForm soldierId={id} /></Expander>
       </section>
     </>
