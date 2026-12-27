@@ -3,10 +3,10 @@ import { saveForm } from '@/app/actions';
 import ActionForm from '@/components/ActionForm';
 import { Empty, Expander, Field } from '@/components/sections';
 import { card, input } from '@/components/ui';
-import { getForms, getSoldiers } from '@/lib/data';
+import { getForms, getActiveSoldiers } from '@/lib/data';
 
 export default async function FormsPage() {
-  const [forms, soldiers] = await Promise.all([getForms(), getSoldiers()]);
+  const [forms, soldiers] = await Promise.all([getForms(), getActiveSoldiers()]);
   return (
     <>
       <h1 className="text-2xl font-bold">טפסים</h1>

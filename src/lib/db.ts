@@ -11,6 +11,9 @@ const SCHEMA = [
     full_name TEXT NOT NULL UNIQUE,
     notes TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  // position = the order in Or's own list; pending = wants to attach, not approved yet
+  `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS position BIGSERIAL`,
+  `ALTER TABLE soldiers ADD COLUMN IF NOT EXISTS pending BOOLEAN NOT NULL DEFAULT false`,
   `CREATE TABLE IF NOT EXISTS callups (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title TEXT NOT NULL,

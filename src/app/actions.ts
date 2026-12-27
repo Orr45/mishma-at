@@ -61,7 +61,7 @@ export async function addSoldiers(fd: FormData): Promise<Result> {
     text(fd, 'names').split(/\r?\n/).map((l) => clean(l.replace(/^[\s\-*•]*(\d+[.)\-:]?\s+|\d+[.)])?/, ''))).filter(Boolean)
   )];
   if (!names.length) return { error: 'צריך לכתוב לפחות שם אחד' };
-  const added = await query('INSERT INTO soldiers (full_name) SELECT unnest($1::text[]) ON CONFLICT DO NOTHING RETURNING id', [names]);
+  const added = await query('INSERT INTO soldiers (full_name, pending) SELECT unnest($1::text[]), $2::boolean ON CONFLICT DO NOTHING RETURNING id', [names, text(fd, 'pending') === '1']);
   const skipped = names.length - added.length;
   return done(`נוספו ${added.length}` + (skipped ? `, ${skipped} כבר היו ברשימה` : ''));
 }
@@ -77,6 +77,14 @@ export async function updateSoldier(fd: FormData): Promise<Result> {
     throw e;
   }
   return done('נשמר');
+}
+
+/** Approve an attachment (joins the end of the main list), or move back to pending. */
+export async function setPending(fd: FormData): Promise<Result> {
+  await requireAuth();
+  await query(`UPDATE soldiers SET pending = $2::boolean, position = nextval(pg_get_serial_sequence('soldiers', 'position')) WHERE id = $1`,
+    [text(fd, 'id'), text(fd, 'pending') === '1']);
+  return done();
 }
 
 export async function deleteSoldier(fd: FormData): Promise<Result> {
@@ -122,7 +130,7 @@ export async function setAssigned(callupId: string, soldierId: string, on: boole
 
 export async function assignAll(fd: FormData): Promise<Result> {
   await requireAuth();
-  await query('INSERT INTO callup_soldiers (callup_id, soldier_id) SELECT $1::uuid, id FROM soldiers ON CONFLICT DO NOTHING', [text(fd, 'id')]);
+  await query('INSERT INTO callup_soldiers (callup_id, soldier_id) SELECT $1::uuid, id FROM soldiers WHERE NOT pending ON CONFLICT DO NOTHING', [text(fd, 'id')]);
   return done();
 }
 

@@ -6,11 +6,11 @@ import DeleteButton from '@/components/DeleteButton';
 import FilledRow from '@/components/FilledRow';
 import { Empty, Expander, Field } from '@/components/sections';
 import { input } from '@/components/ui';
-import { getForms, getSoldiers } from '@/lib/data';
+import { getForms, getActiveSoldiers } from '@/lib/data';
 
 export default async function FormPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [forms, soldiers] = await Promise.all([getForms(), getSoldiers()]);
+  const [forms, soldiers] = await Promise.all([getForms(), getActiveSoldiers()]);
   const form = forms.find((f) => f.id === id);
   if (!form) notFound();
   const missing = soldiers.filter((s) => !form.filled.includes(s.id));

@@ -6,14 +6,14 @@ import ActionForm from '@/components/ActionForm';
 import AssignmentRow from '@/components/AssignmentRow';
 import DeleteButton from '@/components/DeleteButton';
 import { CallupForm, Empty, Expander } from '@/components/sections';
-import { getAssignments, getCallup, getConstraints, getSoldiers } from '@/lib/data';
+import { getAssignments, getCallup, getConstraints, getActiveSoldiers } from '@/lib/data';
 import { days, fmt, overlaps, range, weekday } from '@/lib/dates';
 
 export default async function CallupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const callup = await getCallup(id);
   if (!callup) notFound();
-  const [soldiers, allAssignments, allConstraints] = await Promise.all([getSoldiers(), getAssignments(), getConstraints()]);
+  const [soldiers, allAssignments, allConstraints] = await Promise.all([getActiveSoldiers(), getAssignments(), getConstraints()]);
 
   const { start_date: start, end_date: end } = callup;
   const assigned = new Map(allAssignments.filter((a) => a.callup_id === id).map((a) => [a.soldier_id, a]));

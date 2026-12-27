@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { deleteSoldier, updateSoldier } from '@/app/actions';
+import { deleteSoldier, setPending, updateSoldier } from '@/app/actions';
 import ActionForm from '@/components/ActionForm';
 import DeleteButton from '@/components/DeleteButton';
 import { ConstraintForm, ConstraintList, DocumentList, Empty, Expander, Field } from '@/components/sections';
@@ -26,6 +26,14 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
         <DeleteButton action={deleteSoldier} id={id} label="מחיקת החייל" />
       </div>
       {soldier.notes && <p className="whitespace-pre-line break-words">{soldier.notes}</p>}
+      {soldier.pending && (
+        <div className={`${card} space-y-3 border-accent-orange!`}>
+          <p>סיפוח שעוד לא אושר. עד האישור החייל לא מופיע בגיוסים ובטפסים.</p>
+          <ActionForm action={setPending} submit="הסיפוח אושר, להעביר לחיילים">
+            <input type="hidden" name="id" value={id} />
+          </ActionForm>
+        </div>
+      )}
       <Expander title="עריכת שם והערות">
         <ActionForm action={updateSoldier} submit="שמירה">
           <input type="hidden" name="id" value={id} />
@@ -34,7 +42,7 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
         </ActionForm>
       </Expander>
 
-      <section className="space-y-2">
+      {!soldier.pending && <section className="space-y-2">
         <h2 className="text-lg font-semibold">גיוסים</h2>
         {!mine.length && <Empty>לא משובץ לאף גיוס.</Empty>}
         {callups.flatMap((c) => mine.filter((a) => a.callup_id === c.id).map((a) => (
@@ -43,7 +51,7 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
             <span className="block text-sm text-muted-foreground">{range(a.from_date, a.to_date)}</span>
           </Link>
         )))}
-      </section>
+      </section>}
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">אילוצים</h2>
@@ -51,13 +59,13 @@ export default async function SoldierPage({ params }: { params: Promise<{ id: st
         <Expander title="אילוץ חדש"><ConstraintForm soldierId={id} /></Expander>
       </section>
 
-      <section className="space-y-2">
+      {!soldier.pending && <section className="space-y-2">
         <h2 className="text-lg font-semibold">טפסים</h2>
         {!forms.length && <Empty>עוד לא הוגדרו טפסים. מוסיפים אותם ב<Link href="/forms" className="underline text-foreground">עמוד הטפסים</Link>.</Empty>}
         <ul className="space-y-2">
           {forms.map((f) => <FilledRow key={f.id} formId={f.id} soldierId={id} label={f.title} filled={f.filled.includes(id)} />)}
         </ul>
-      </section>
+      </section>}
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">מסמכים</h2>
