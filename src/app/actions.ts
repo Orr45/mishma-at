@@ -157,11 +157,14 @@ export async function addConstraint(fd: FormData): Promise<Result> {
   await requireAuth();
   const soldier = text(fd, 'soldier_id');
   const start = text(fd, 'start_date');
-  const end = text(fd, 'end_date') || start;
+  const weekly = /^[0-6]$/.test(text(fd, 'weekday')) ? Number(text(fd, 'weekday')) : null;
+  // No end date: a single day, or a full year when it repeats weekly.
+  const end = text(fd, 'end_date') || (weekly !== null && isDate(start) ? new Date(Date.parse(start) + 364 * 86_400_000).toISOString().slice(0, 10) : start);
   if (!soldier) return { error: 'צריך לבחור חייל' };
   const bad = badRange(start, end);
   if (bad) return { error: bad };
-  await query('INSERT INTO constraints (soldier_id, start_date, end_date, reason) VALUES ($1, $2, $3, $4)', [soldier, start, end, text(fd, 'reason')]);
+  if (weekly !== null && !days(start, end).some((d) => new Date(d).getUTCDay() === weekly)) return { error: 'היום שבחרת לא נמצא בין התאריכים' };
+  await query('INSERT INTO constraints (soldier_id, start_date, end_date, weekday, reason) VALUES ($1, $2, $3, $4, $5)', [soldier, start, end, weekly, text(fd, 'reason')]);
   return done('האילוץ נוסף');
 }
 

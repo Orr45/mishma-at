@@ -7,7 +7,7 @@ import AssignmentRow from '@/components/AssignmentRow';
 import DeleteButton from '@/components/DeleteButton';
 import { CallupForm, Empty, Expander } from '@/components/sections';
 import { getAssignments, getCallup, getConstraints, getActiveSoldiers } from '@/lib/data';
-import { days, fmt, overlaps, range, weekday } from '@/lib/dates';
+import { blocks, days, fmt, range, weekday, when } from '@/lib/dates';
 
 export default async function CallupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,13 +17,13 @@ export default async function CallupPage({ params }: { params: Promise<{ id: str
 
   const { start_date: start, end_date: end } = callup;
   const assigned = new Map(allAssignments.filter((a) => a.callup_id === id).map((a) => [a.soldier_id, a]));
-  const constraints = allConstraints.filter((c) => overlaps(c.start_date, c.end_date, start, end));
+  const constraints = allConstraints.filter((c) => days(start, end).some((d) => blocks(c, d)));
 
   const perDay = days(start, end).map((day) => ({
     day,
     count: [...assigned.values()].filter((a) =>
       a.from_date <= day && day <= a.to_date &&
-      !constraints.some((c) => c.soldier_id === a.soldier_id && c.start_date <= day && day <= c.end_date)).length,
+      !constraints.some((c) => c.soldier_id === a.soldier_id && blocks(c, day))).length,
   }));
 
   const coming = soldiers.filter((s) => assigned.has(s.id));
@@ -82,8 +82,8 @@ export default async function CallupPage({ params }: { params: Promise<{ id: str
               <AssignmentRow key={s.id} callupId={id} soldierId={s.id} name={s.full_name} start={start} end={end}
                 from={a?.from_date ?? null} to={a?.to_date ?? null}
                 conflicts={constraints
-                  .filter((c) => c.soldier_id === s.id && (!a || overlaps(c.start_date, c.end_date, a.from_date, a.to_date)))
-                  .map((c) => range(c.start_date, c.end_date) + (c.reason ? `, ${c.reason}` : ''))} />
+                  .filter((c) => c.soldier_id === s.id && (!a || days(a.from_date, a.to_date).some((d) => blocks(c, d))))
+                  .map((c) => when(c) + (c.reason ? `, ${c.reason}` : ''))} />
             );
           })}
         </ul>

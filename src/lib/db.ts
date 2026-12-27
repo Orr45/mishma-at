@@ -36,6 +36,8 @@ const SCHEMA = [
     end_date DATE NOT NULL,
     reason TEXT NOT NULL DEFAULT '',
     CHECK (end_date >= start_date))`,
+  // weekday 0-6 (Sunday first) = only that day of every week in the range; NULL = the whole range
+  `ALTER TABLE constraints ADD COLUMN IF NOT EXISTS weekday SMALLINT CHECK (weekday BETWEEN 0 AND 6)`,
   // soldier_id NULL = general document
   `CREATE TABLE IF NOT EXISTS documents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

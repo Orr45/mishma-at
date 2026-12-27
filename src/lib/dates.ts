@@ -24,4 +24,13 @@ export function days(start: string, end: string): string[] {
 
 export const weekday = (date: string) => 'אבגדהוש'[new Date(date).getUTCDay()];
 
-export const overlaps = (a1: string, a2: string, b1: string, b2: string) => a1 <= b2 && b1 <= a2;
+export const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+type Span = { start_date: string; end_date: string; weekday: number | null };
+
+/** Does this constraint block the given day? */
+export const blocks = (c: Span, day: string) =>
+  c.start_date <= day && day <= c.end_date && (c.weekday === null || new Date(day).getUTCDay() === c.weekday);
+
+export const when = (c: Span) =>
+  (c.weekday === null ? '' : `כל יום ${WEEKDAYS[c.weekday]}, `) + range(c.start_date, c.end_date);

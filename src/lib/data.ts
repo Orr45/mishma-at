@@ -5,7 +5,7 @@ import { query } from './db';
 export interface Soldier { id: string; full_name: string; notes: string; pending: boolean; talked: boolean }
 export interface Callup { id: string; title: string; start_date: string; end_date: string; notes: string; soldiers: number }
 export interface Assignment { callup_id: string; soldier_id: string; from_date: string; to_date: string }
-export interface Constraint { id: string; soldier_id: string; full_name: string; start_date: string; end_date: string; reason: string }
+export interface Constraint { id: string; soldier_id: string; full_name: string; start_date: string; end_date: string; weekday: number | null; reason: string }
 export interface Doc { id: string; soldier_id: string | null; full_name: string | null; name: string; size: number; created: string }
 
 async function read<T>(text: string, params: unknown[] = []) {
@@ -41,7 +41,7 @@ export const getAssignments = () =>
     JOIN soldiers s ON s.id = a.soldier_id WHERE NOT s.pending`);
 
 export const getConstraints = () =>
-  read<Constraint>(`SELECT x.id, x.soldier_id, s.full_name, x.start_date::text, x.end_date::text, x.reason
+  read<Constraint>(`SELECT x.id, x.soldier_id, s.full_name, x.start_date::text, x.end_date::text, x.weekday, x.reason
     FROM constraints x JOIN soldiers s ON s.id = x.soldier_id ORDER BY x.start_date, s.full_name`);
 
 export const getDocuments = () =>

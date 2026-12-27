@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import { addConstraint, deleteConstraint, deleteDocument, saveCallup } from '@/app/actions';
 import type { Callup, Constraint, Doc } from '@/lib/data';
-import { fmt, range } from '@/lib/dates';
+import { fmt, WEEKDAYS, when } from '@/lib/dates';
 import ActionForm from './ActionForm';
 import DeleteButton from './DeleteButton';
 import { card, input } from './ui';
@@ -55,6 +55,12 @@ export function ConstraintForm({ soldierId, soldiers }: { soldierId?: string; so
         </Field>
       ) : <input type="hidden" name="soldier_id" value={soldierId} />}
       <DateRange endRequired={false} />
+      <Field label="חוזר כל שבוע?">
+        <select name="weekday" defaultValue="" className={input}>
+          <option value="">לא, כל הימים בין התאריכים</option>
+          {WEEKDAYS.map((d, i) => <option key={d} value={i}>כל יום {d}</option>)}
+        </select>
+      </Field>
       <Field label="סיבה"><input name="reason" placeholder="למשל: מבחן, חתונה, טיסה" className={input} /></Field>
     </ActionForm>
   );
@@ -67,7 +73,7 @@ export function ConstraintList({ items, showName }: { items: Constraint[]; showN
         <li key={c.id} className={`${card} flex items-center gap-3`}>
           <div className="min-w-0 flex-1 break-words">
             {showName && <p className="font-medium">{c.full_name}</p>}
-            <p className={showName ? 'text-sm text-muted-foreground' : 'font-medium'}>{range(c.start_date, c.end_date)}</p>
+            <p className={showName ? 'text-sm text-muted-foreground' : 'font-medium'}>{when(c)}</p>
             {c.reason && <p className="text-sm text-muted-foreground">{c.reason}</p>}
           </div>
           <DeleteButton action={deleteConstraint} id={c.id} label={`מחיקת אילוץ של ${c.full_name}`} />
